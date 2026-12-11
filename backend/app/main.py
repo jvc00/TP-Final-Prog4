@@ -1,0 +1,25 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .config import settings
+from .errors import registrar_errores
+from .routers import auth
+
+app = FastAPI(title="Relevo API", version="0.1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+registrar_errores(app)
+
+API = "/api/v1"
+app.include_router(auth.router, prefix=API)
+
+
+@app.get(f"{API}/salud", tags=["salud"])
+def salud():
+    return {"estado": "ok"}
