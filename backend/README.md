@@ -51,3 +51,23 @@ Usan una base en memoria, no tocan PostgreSQL.
 - `app/services/`: lógica sin base de datos (validador, horas), para probarla fácil.
 - `app/deps.py`: usuario actual y permisos. En cada endpoint con `servicio_id`, llamar a `exigir_acceso_servicio`.
 - `app/errors.py`: formato único de errores. Para un error propio: `raise ApiError(status, "CODIGO", "mensaje", infracciones)`.
+
+## Endpoints disponibles
+
+Todos bajo `/api/v1`. La lista completa y probable está en `/docs`.
+
+| Grupo | Rutas | Quién |
+|---|---|---|
+| Auth | `POST /auth/login`, `GET /auth/me` | todos |
+| Usuarios | `GET, POST /usuarios`, `PATCH /usuarios/{id}` | admin |
+| Servicios | `GET, POST /servicios`, `PATCH /servicios/{id}` | admin (cada jefe ve solo los suyos) |
+| Puestos | `GET, POST /servicios/{id}/puestos` | jefe del servicio, admin |
+| Personal | `GET, POST /servicios/{id}/personal`, `PATCH /personal/{id}` | jefe del servicio, admin |
+| Turnos | `GET, POST /servicios/{id}/tipos-turno`, `PATCH /tipos-turno/{id}` | jefe del servicio, admin |
+
+Detalles para tener en cuenta:
+
+- Para agregar personal se indica la persona por `usuario_id` **o** por `email` (uno solo). El jefe no necesita conocer ids.
+- Quien tiene rol `personal` necesita un puesto; el `jefe` no.
+- En `PATCH /tipos-turno/{id}`, si se envía `cobertura` reemplaza la cobertura completa; si no se envía, se conserva.
+- Nada se borra: se usa `activo: false`.
