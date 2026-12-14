@@ -71,3 +71,20 @@ Detalles para tener en cuenta:
 - Quien tiene rol `personal` necesita un puesto; el `jefe` no.
 - En `PATCH /tipos-turno/{id}`, si se envía `cobertura` reemplaza la cobertura completa; si no se envía, se conserva.
 - Nada se borra: se usa `activo: false`.
+
+## Validador de reglas
+
+`app/services/validador.py`: función pura `validar(existentes, nuevos, reglas, indisponibilidades, persona=None)`.
+Devuelve una lista de `Infraccion` (regla, mensaje, asignacion_conflicto_id). Se usa una vez por persona.
+
+| Regla | Criterio |
+|---|---|
+| `DESCANSO_MINIMO` | Igual al mínimo es válido; superponerse no |
+| `TOPE_MENSUAL` | Cada guardia cuenta entera en el mes en que empieza |
+| `MAX_CONSECUTIVAS` | Días seguidos en los que empieza una guardia, aunque cambie el mes |
+| `INDISPONIBLE` | Cualquier superposición; responde 409 y no se puede forzar |
+
+- `estado_http(infracciones)` devuelve 409 si hay una indisponibilidad y 422 si solo hay reglas.
+- `puede_forzarse(infracciones)` indica si el jefe podría forzar con un motivo.
+- `app/services/tiempo.py`: `intervalo_de_turno(fecha, hora_inicio, hora_fin)` calcula inicio y fin de un turno, incluso si cruza la medianoche.
+- Quien llama debe pasar también las guardias de los días vecinos del mes anterior y del siguiente.
