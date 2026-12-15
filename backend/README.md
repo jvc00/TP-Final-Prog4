@@ -88,3 +88,32 @@ Devuelve una lista de `Infraccion` (regla, mensaje, asignacion_conflicto_id). Se
 - `puede_forzarse(infracciones)` indica si el jefe podría forzar con un motivo.
 - `app/services/tiempo.py`: `intervalo_de_turno(fecha, hora_inicio, hora_fin)` calcula inicio y fin de un turno, incluso si cruza la medianoche.
 - Quien llama debe pasar también las guardias de los días vecinos del mes anterior y del siguiente.
+
+## Roles mensuales y asignaciones
+
+| Rutas | Uso | Quién |
+|---|---|---|
+| `GET, POST /servicios/{id}/roles` | Listar y crear el rol de un mes (nace como `borrador`) | jefe, admin |
+| `GET /roles/{id}` | Rol con todas sus asignaciones (con nombres y colores) | jefe, admin |
+| `POST /roles/{id}/asignaciones` | Asignar una guardia; valida las reglas | jefe, admin |
+| `DELETE /asignaciones/{id}` | Quitar una guardia | jefe, admin |
+| `GET /roles/{id}/cobertura` | Semáforo por fecha, turno y puesto | jefe, admin |
+| `POST /roles/{id}/publicar` | Publicar (exige cobertura completa, o `forzar` con `motivo`) | jefe, admin |
+| `POST /roles/{id}/cerrar` | Cerrar un rol publicado: queda inmutable | jefe, admin |
+| `GET /mis-guardias?desde&hasta` | Guardias propias de roles publicados o cerrados | cualquiera |
+
+Respuestas de error al asignar:
+
+| Código | `codigo` | Cuándo |
+|---|---|---|
+| 409 | `INDISPONIBLE` | La persona está de licencia o indisponible. No se puede forzar |
+| 422 | `REGLAS` | Descanso, tope mensual o consecutivas. Se puede reintentar con `"forzar": true` y un `motivo` |
+| 422 | `MOTIVO_OBLIGATORIO` | Se quiso forzar sin motivo |
+| 409 | `ROL_CERRADO` | El rol está cerrado |
+| 409 | `DUPLICADO` | La persona ya tiene una guardia que empieza en ese momento |
+
+En `REGLAS` e `INDISPONIBLE`, `infracciones` trae `regla`, `mensaje` y `asignacion_conflicto_id`.
+
+- Las fechas con hora se guardan **sin zona horaria**, en hora local de Argentina.
+- Forzar una guardia, publicar forzando y modificar un rol ya publicado quedan en la tabla `auditoria`.
+- Si cambian los modelos, hay que generar una migración: `python -m alembic revision --autogenerate -m "..."` y `python -m alembic upgrade head`.

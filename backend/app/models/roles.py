@@ -1,5 +1,4 @@
-from datetime import datetime
-
+from pydantic import NaiveDatetime
 from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, SQLModel
 
@@ -25,8 +24,8 @@ class Asignacion(SQLModel, table=True):
     rol_id: int = Field(foreign_key="rolmensual.id", index=True)
     personal_id: int = Field(foreign_key="personal.id", index=True)
     tipo_turno_id: int = Field(foreign_key="tipoturno.id")
-    inicio: datetime = Field(index=True)
-    fin: datetime
+    inicio: NaiveDatetime = Field(index=True)
+    fin: NaiveDatetime
     forzada: bool = False
     motivo_forzado: str | None = None
     version: int = 1

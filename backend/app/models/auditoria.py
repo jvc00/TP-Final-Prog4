@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from pydantic import NaiveDatetime
 from sqlmodel import Field, SQLModel
 
 
@@ -13,4 +14,4 @@ class Auditoria(SQLModel, table=True):
     entidad: str
     entidad_id: int | None = None
     motivo: str | None = None
-    creado_en: datetime = Field(default_factory=datetime.now)
+    creado_en: NaiveDatetime = Field(default_factory=datetime.now)
