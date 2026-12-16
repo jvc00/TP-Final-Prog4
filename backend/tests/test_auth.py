@@ -53,7 +53,7 @@ def test_me_devuelve_usuario_y_sus_servicios(
 ):
     maria = crear_usuario("maria.gomez@relevo.test", nombre="María Gómez")
     servicio = crear_servicio("Guardia Central")
-    asignar_personal(maria, servicio, rol="jefe")
+    personal = asignar_personal(maria, servicio, rol="jefe")
 
     r = client.get(f"{API}/auth/me", headers={"Authorization": f"Bearer {token_de('maria.gomez@relevo.test')}"})
     assert r.status_code == 200
@@ -61,7 +61,13 @@ def test_me_devuelve_usuario_y_sus_servicios(
     assert cuerpo["nombre"] == "María Gómez"
     assert cuerpo["es_admin"] is False
     assert cuerpo["servicios"] == [
-        {"servicio_id": servicio.id, "servicio_nombre": "Guardia Central", "rol": "jefe", "puesto_id": None}
+        {
+            "personal_id": personal.id,
+            "servicio_id": servicio.id,
+            "servicio_nombre": "Guardia Central",
+            "rol": "jefe",
+            "puesto_id": None,
+        }
     ]
 
 

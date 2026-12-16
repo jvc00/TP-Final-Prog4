@@ -3,7 +3,18 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .errors import registrar_errores
-from .routers import asignaciones, auth, personal, roles, servicios, turnos, usuarios
+from .routers import (
+    asignaciones,
+    auth,
+    configuracion,
+    horas,
+    indisponibilidades,
+    personal,
+    roles,
+    servicios,
+    turnos,
+    usuarios,
+)
 
 app = FastAPI(title="Relevo API", version="0.1.0")
 
@@ -17,7 +28,18 @@ app.add_middleware(
 registrar_errores(app)
 
 API = "/api/v1"
-for modulo in (auth, usuarios, servicios, personal, turnos, roles, asignaciones):
+for modulo in (
+    auth,
+    usuarios,
+    servicios,
+    personal,
+    turnos,
+    roles,
+    asignaciones,
+    indisponibilidades,
+    configuracion,
+    horas,
+):
     app.include_router(modulo.router, prefix=API)
 
 

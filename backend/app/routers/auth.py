@@ -43,6 +43,7 @@ def me(usuario: Usuario = Depends(usuario_actual), session: Session = Depends(ge
         es_admin=usuario.es_admin,
         servicios=[
             MembresiaOut(
+                personal_id=personal.id,
                 servicio_id=servicio.id,
                 servicio_nombre=servicio.nombre,
                 rol=personal.rol,

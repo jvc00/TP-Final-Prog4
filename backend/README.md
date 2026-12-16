@@ -117,3 +117,18 @@ En `REGLAS` e `INDISPONIBLE`, `infracciones` trae `regla`, `mensaje` y `asignaci
 - Las fechas con hora se guardan **sin zona horaria**, en hora local de Argentina.
 - Forzar una guardia, publicar forzando y modificar un rol ya publicado quedan en la tabla `auditoria`.
 - Si cambian los modelos, hay que generar una migración: `python -m alembic revision --autogenerate -m "..."` y `python -m alembic upgrade head`.
+
+## Indisponibilidades, reglas, franja nocturna, feriados y horas
+
+| Rutas | Uso | Quién |
+|---|---|---|
+| `GET, POST /indisponibilidades`, `DELETE /indisponibilidades/{id}` | Licencias e indisponibilidades | la propia persona, jefe del servicio, admin |
+| `GET, PUT /servicios/{id}/reglas` | Descanso mínimo, tope mensual y máximo de consecutivas | ver: jefe y admin · cambiar: admin |
+| `GET, PUT /parametros` | Franja nocturna (por defecto 21:00 a 06:00) | ver: cualquiera · cambiar: admin |
+| `GET, POST /feriados`, `DELETE /feriados/{id}` | Feriados | ver: cualquiera · cargar y borrar: admin |
+| `GET /servicios/{id}/horas?anio&mes` | Horas diurnas, nocturnas y de feriado por persona | jefe, admin |
+
+- `GET /auth/me` ahora incluye `personal_id` en cada servicio: es lo que se manda al declarar una indisponibilidad.
+- Las fechas con hora se envían **sin zona horaria**: `2027-01-10T00:00:00`. Con `Z` o con offset da 422.
+- Al crear una indisponibilidad no se bloquea si ya hay guardias asignadas: la respuesta trae `guardias_afectadas` con sus ids.
+- Horas: cada hora cuenta en una sola categoría (feriado > nocturna > diurna) y cada guardia se atribuye al mes en que empieza. Parámetros opcionales: `personal_id`, `puesto_id`, `solo_publicados`.

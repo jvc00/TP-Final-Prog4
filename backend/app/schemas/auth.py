@@ -12,6 +12,7 @@ class TokenOut(BaseModel):
 
 
 class MembresiaOut(BaseModel):
+    personal_id: int
     servicio_id: int
     servicio_nombre: str
     rol: str
