@@ -132,3 +132,33 @@ En `REGLAS` e `INDISPONIBLE`, `infracciones` trae `regla`, `mensaje` y `asignaci
 - Las fechas con hora se envían **sin zona horaria**: `2027-01-10T00:00:00`. Con `Z` o con offset da 422.
 - Al crear una indisponibilidad no se bloquea si ya hay guardias asignadas: la respuesta trae `guardias_afectadas` con sus ids.
 - Horas: cada hora cuenta en una sola categoría (feriado > nocturna > diurna) y cada guardia se atribuye al mes en que empieza. Parámetros opcionales: `personal_id`, `puesto_id`, `solo_publicados`.
+
+## Permutas y candidatos sugeridos
+
+| Rutas | Uso | Quién |
+|---|---|---|
+| `GET /asignaciones/{id}/intercambiables?validar` | Guardias con las que se podría permutar la propia | el dueño de la guardia, jefe, admin |
+| `GET /permutas?estado&servicio_id` | Bandeja de permutas | cada persona las suyas, el jefe las de su servicio, admin todas |
+| `POST /permutas` | Proponer: `asignacion_origen_id` (la propia) y `asignacion_destino_id` | el dueño del origen |
+| `POST /permutas/{id}/aceptar` | Aceptar la propuesta | la persona a la que se le propuso |
+| `POST /permutas/{id}/aprobar` | Aprobar y ejecutar el intercambio | jefe del servicio o admin, nunca un participante |
+| `POST /permutas/{id}/rechazar` | Rechazar, con `motivo` opcional | el destinatario (si es propuesta), jefe o admin |
+| `POST /permutas/{id}/cancelar` | Cancelar | quien la propuso |
+| `GET /roles/{id}/candidatos?fecha&tipo_turno_id&puesto_id&incluir_no_aptos` | Quién puede cubrir esa guardia sin violar reglas, por menos horas en el mes | jefe, admin |
+
+Estados: `propuesta` → `aceptada` → `ejecutada`; también `rechazada` y `cancelada`.
+
+- Condiciones: mismo servicio y puesto, personas distintas, los dos roles **publicados**, las dos guardias en el futuro y que no empiecen a la vez.
+- Se vuelve a validar a las **dos** personas al proponer, al aceptar y al aprobar. Errores: 422 `REGLAS`, 409 `INDISPONIBLE`, 409 `CAMBIO_EN_EL_ROL`, 409 `ROL_CERRADO`, 409 `ROL_NO_PUBLICADO`, 409 `GUARDIA_PASADA`, 409 `PERMUTA_EN_CURSO`.
+- Cada permuta trae `acciones`: lo que puede hacer quien consulta (`aceptar`, `aprobar`, `rechazar`, `cancelar`). El front puede mostrar solo esos botones.
+- Al aprobar, las dos guardias cambian de persona en una sola transacción y su `version` sube en 1. Las acciones sobre una permuta bloquean su fila: dos aprobaciones simultáneas no la ejecutan dos veces.
+- Aprobar y rechazar por parte del jefe, queda en la tabla `auditoria`.
+- No se permutan guardias de roles borrador ni cerrados. Una guardia con permutas asociadas no se puede quitar.
+
+### Pruebas contra PostgreSQL
+
+Las pruebas usan SQLite en memoria. Para correrlas contra PostgreSQL (incluida la de concurrencia), en `tests/conftest.py` cambiar la línea de `DATABASE_URL` por `os.environ.setdefault("DATABASE_URL", "sqlite://")` y correr, con una base de pruebas vacía:
+
+```bash
+DATABASE_URL=postgresql+psycopg://usuario:clave@localhost:5432/relevo_test python -m pytest
+```

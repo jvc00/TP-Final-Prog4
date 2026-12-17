@@ -305,7 +305,8 @@ def test_quitar_en_un_rol_cerrado_da_409(client, guardias, session):
 def test_no_se_quita_una_guardia_con_permutas(client, guardias, session):
     a = asignar(client, guardias, guardias.juan_c, guardias.dia, 10).json()
     b = asignar(client, guardias, guardias.lucia_c, guardias.dia, 10).json()
-    session.add(Permuta(asignacion_origen_id=a["id"], asignacion_destino_id=b["id"]))
+    session.add(Permuta(asignacion_origen_id=a["id"], asignacion_destino_id=b["id"],
+                        personal_origen_id=guardias.juan_c.id, personal_destino_id=guardias.lucia_c.id))
     session.commit()
     r = client.delete(f"{API}/asignaciones/{a['id']}", headers=guardias.jefa_central)
     assert r.status_code == 409 and r.json()["codigo"] == "CON_PERMUTA"

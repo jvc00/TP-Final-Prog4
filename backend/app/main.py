@@ -6,9 +6,11 @@ from .errors import registrar_errores
 from .routers import (
     asignaciones,
     auth,
+    candidatos,
     configuracion,
     horas,
     indisponibilidades,
+    permutas,
     personal,
     roles,
     servicios,
@@ -39,6 +41,8 @@ for modulo in (
     indisponibilidades,
     configuracion,
     horas,
+    permutas,
+    candidatos,
 ):
     app.include_router(modulo.router, prefix=API)
 
